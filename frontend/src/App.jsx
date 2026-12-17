@@ -2,15 +2,17 @@ import { useCallback, useEffect, useState } from "react";
 import { listPlots } from "./api.js";
 import { I18nProvider, useI18n } from "./i18n.jsx";
 import CropMatch from "./components/CropMatch.jsx";
-import PhotoFlow from "./components/PhotoFlow.jsx";
 import PlotDashboard from "./components/PlotDashboard.jsx";
-import PlotForm from "./components/PlotForm.jsx";
 import Recommendation from "./components/Recommendation.jsx";
 import SoilAnalysis from "./components/SoilAnalysis.jsx";
 import Warnings from "./components/Warnings.jsx";
+import DaftarkanLahan from "./screens/DaftarkanLahan.jsx";
+import FotoTanah from "./screens/FotoTanah.jsx";
 import LahanSaya from "./screens/LahanSaya.jsx";
+import LahanTersimpan from "./screens/LahanTersimpan.jsx";
 import Landing from "./screens/Landing.jsx";
 import BottomNav from "./ui/BottomNav.jsx";
+import { Loading } from "./ui/Feedback.jsx";
 
 // Hash routes, numbered as the screens of the Stitch design (design-reference/):
 //   #/welcome                    landing page (shown once on the first visit)
@@ -84,10 +86,13 @@ function Shell() {
 
   let screen;
   if (route === "/new") {
-    screen = <PlotForm onCreated={(p) => { refreshAll(); go(`/plots/${p.id}`); }} onCancel={() => go("/")} />;
+    screen = <DaftarkanLahan onCreated={(p) => { refreshAll(); go(`/plots/${p.id}/saved`); }} onCancel={() => go("/")} />;
+  } else if (sub === "saved") {
+    screen = <LahanTersimpan plotId={id} onAddPhoto={() => go(`/plots/${id}/photo`)} onViewData={() => go(`/plots/${id}`)} onBack={() => go("/")} />;
   } else if (sub === "photo") {
     const plot = plots.find((p) => p.id === id);
-    screen = loading ? null : <PhotoFlow plot={plot} onDone={refreshAll} onViewData={() => go(`/plots/${id}`)} onBackToPlots={() => go("/")} onRegister={() => go("/new")} />;
+    screen = loading ? <div className="p-gutter-md"><Loading count={1} height="h-48" /></div>
+      : <FotoTanah plot={plot} onDone={load} onBack={() => go("/")} onViewData={() => go(`/plots/${id}`)} onRegister={() => go("/new")} />;
   } else if (sub === "analysis") {
     screen = <SoilAnalysis key={id} plotId={id} onBack={() => go(`/plots/${id}`)} onNext={() => go(`/plots/${id}/suitability`)} onAddPhoto={() => go(`/plots/${id}/photo`)} onPhotosChanged={load} />;
   } else if (sub === "suitability") {
