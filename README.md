@@ -1,9 +1,46 @@
-# Siap Tanam, Increments 1 to 4
+# 🌱 Siap Tanam
 
-1. Plot registration with soil photos (several per plot), optional elevation in mdpl.
-2. Sensor data intake and a plot dashboard.
-3. Soil photo analysis (screen 4a) and crop suitability ranking of 7 seeded crops (screen 4b).
-4. Planting recommendation (5a) and warnings for Pupuk, Air and Lahan (5b).
+**Know your soil. Pick the right crop. Plant at the right time.**
+
+*Siap tanam* means "ready to plant". Siap Tanam is a web app for vegetable farmers in Desa Cibodas, a highland
+farming village. It answers the question every season starts with: **what should I plant on this plot, and when?**
+
+Today that choice usually rests on habit and guesswork. Siap Tanam combines three sources of evidence instead: a
+photo of the soil, readings from sensors in the field, and facts about the plot itself. From these it gives a clear,
+explained recommendation, in Indonesian or English, on a phone or a laptop.
+
+## How it works
+
+1. **📍 Register a plot:** its name, location, size (m², *tumbak* or hectares), the previous crop and the water source.
+2. **📷 Take a photo of the soil:** a trained image model (MobileNetV2) recognises the soil type (alluvial, black,
+   clay or red) and says how sure it is.
+3. **📡 Read the field:** soil moisture, soil temperature, pH, air temperature, humidity, light and rainfall,
+   shown on a live dashboard with history charts.
+4. **🥬 Rank the crops:** each vegetable gets a 0–100 match score for this plot, so you see what fits best and why.
+5. **🗓️ Get a planting plan:** the best crop, the planting window, the water, fertiliser and seed it needs for
+   your plot's size, and the reasons behind the advice.
+6. **⚠️ Watch for warnings:** clear flags for fertiliser, water and land, so problems are caught before planting.
+
+## What makes it useful
+
+- **It explains itself.** Every score and recommendation comes with its reasons, in plain language a farmer can
+  check against what they see in the field.
+- **It's honest about uncertainty.** A blurry or unclear soil photo triggers a "take it again" warning instead of
+  a confident wrong answer, and sample data is always labelled as such.
+- **It's built for the field.** It works on a phone first, with large buttons, local units like *tumbak*, and
+  Indonesian by default. On a laptop it opens up into a full desktop layout.
+- **Rules first, AI second.** The crop ranking rests on agronomy rules, with a machine-learning model adding a
+  second opinion. The final call stays with the farmer and the *penyuluh pertanian* (agricultural extension officer).
+
+> **Current status:** a working prototype. The sensors are simulated until the IoT hardware is installed, and the
+> crop reference values are approximate and still need confirming by a penyuluh pertanian before real use.
+
+---
+
+## For developers
+
+The rest of this README explains how the app is built and how to run it. Step-by-step setup is also in
+[HOW_TO_RUN.md](HOW_TO_RUN.md).
 
 **Soil photo analysis (Increment 3) uses your trained model.** The photo is classified by the MobileNetV2 model you
 trained in Colab (`models/soil_model.keras`, classes in `models/soil_labels.json`): Alluvial soil, Black Soil, Clay soil,
@@ -25,7 +62,7 @@ Stack: React + Vite + Tailwind CSS 4, FastAPI, SQLAlchemy + Alembic, PostgreSQL 
 with a local disk fallback.
 
 The screens follow the Google Stitch design (mobile first, bottom navigation: Lahan,
-Data lahan, Saran). The website is in Indonesian by default, with an ID / EN switch in the header. The choice is
+Data lahan, Saran; on screens 1024 px and wider a top bar replaces the bottom navigation). The website is in Indonesian by default, with an ID / EN switch in the header. The choice is
 remembered.
 
 Screens and routes (hash router, `frontend/src/App.jsx`; screen files in `frontend/src/screens/`):
@@ -156,7 +193,7 @@ Increment 3 and 4 (needs the crop seed and at least one photo):
 Expected errors: 415 wrong photo type, 413 photo over 5 MB, 422 invalid input, 404 unknown plot,
 409 `photo_required` (analysis without a photo), 409 `no_inputs` (nothing to score),
 409 `suitability_required` (recommendation before suitability), 409 `crop_profiles_empty` (seed not run),
-503 `model_unavailable` (soil model files missing), 404 `photo_not_found` (delete).
+503 `model_unavailable` (soil model files missing), 404 `photo_not_found` / `plot_not_found` (delete).
 All errors use the shape
 {"detail": {"message": "...", "code": "photo_type", "errors": [{"field": "...", "message": "...", "code": "..."}]}}.
 
@@ -170,6 +207,7 @@ All errors use the shape
     PATCH /api/plots/{id}                     JSON, only the fields you send change
     POST  /api/plots/{id}/photos              multipart, field "photo"
     GET   /api/plots/{id}/photos              newest first
+    DELETE /api/plots/{id}                    204; deletes the plot with its photos, readings, analyses and recommendations
     DELETE /api/plots/{id}/photos/{photo_id}  204; deletes the file, its soil analysis and what was built on it
     POST  /api/readings                       JSON, 404 if plot_id does not exist
     GET   /api/plots/{id}/readings/latest
@@ -243,3 +281,9 @@ On the plot page (Data lahan) press "Hapus" under a photo, or press "Hapus foto 
 The file is removed from storage, and so are the soil analysis made from that photo and the crop suitability result and
 recommendation that were built on it, because they describe a photo that no longer exists. Sensor readings and the plot stay.
 API: `DELETE /api/plots/{plot_id}/photos/{photo_id}` (204).
+
+## Deleting a plot
+
+On the plot page (Data lahan) press "Hapus lahan ini" under the plot details and confirm. The plot is deleted with
+everything recorded for it: photos (and their files in storage), sensor readings, soil analyses, crop suitability
+results and recommendations. This cannot be undone. API: `DELETE /api/plots/{plot_id}` (204).
