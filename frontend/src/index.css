@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Colours follow the "Siap Tanam" design system in the Stitch prototype. The old token names (brand, cream, ink,
+   line ...) are kept so every screen picks up the new palette. */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand: #015c55;          /* primary */
+  --color-brand-dark: #0e766f;     /* primary container */
+  --color-brand-soft: #c6e6e1;     /* secondary container */
+  --color-cream: #f8faf7;          /* background */
+  --color-surface: #eceeeb;        /* surface container */
+  --color-ink: #191c1b;
+  --color-muted: #566260;
+  --color-line: #dfe3e0;
+  --color-outline: #6f7877;
+  --color-secondary: #466560;
+  --color-accent: #e15a3d;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad7;
+  --color-ok: #167347;
+  --color-ok-soft: #d7efe1;
+  --color-warn-bg: #fdecc8;
+  --color-warn-ink: #7a4a00;
+  --color-soil: #6b4a35;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2.display, .font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+.font-mono { font-variant-numeric: tabular-nums; }
+
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }

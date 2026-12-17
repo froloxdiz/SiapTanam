@@ -1,0 +1,30 @@
+{
+  "features": [
+    "Temperature",
+    "Humidity",
+    "pH",
+    "Rainfall"
+  ],
+  "classes": [
+    "Beetroot",
+    "Broccoli",
+    "Cabbage",
+    "Carrot",
+    "Cauliflower",
+    "French Beans",
+    "Garlic",
+    "Green Chillies",
+    "Green Peas",
+    "Lettuce",
+    "Onion",
+    "Potato",
+    "Radish",
+    "Spinach",
+    "Tomato"
+  ],
+  "sklearn_version": "1.6.1",
+  "dataset": "Crop Recommendation Dataset (Kaggle, arkabhowmik), 15 vegetable crops",
+  "holdout_accuracy": 1.0,
+  "cv5_mean_accuracy": 0.9987,
+  "top3_accuracy": 1.0
+}

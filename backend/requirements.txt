@@ -1,0 +1,18 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.2
+pydantic-settings>=2.4
+python-multipart>=0.0.9
+pillow>=10.4
+numpy>=1.26
+onnxruntime>=1.18
+# The crop model was saved with scikit-learn 1.6.1; keep this exact version so it loads without warnings.
+scikit-learn==1.6.1
+joblib>=1.4
+boto3>=1.35
+pytest>=8.0
+httpx>=0.27
+# Optional: only to run soil_model.keras directly (SOIL_MODEL_BACKEND=keras). The ONNX file needs no TensorFlow.
+# tensorflow>=2.16
