@@ -43,6 +43,8 @@ export function assetUrl(url) {
 export const listPlots = () => request("/api/plots");
 export const getPlot = (id) => request(`/api/plots/${id}`);
 export const getPhotos = (id) => request(`/api/plots/${id}/photos`);
+// Deletes the plot with its photos, sensor readings, analyses and recommendations.
+export const deletePlot = (id) => request(`/api/plots/${id}`, "DELETE");
 // Also deletes the soil analysis, crop suitability and recommendation that were made from this photo.
 export const deletePhoto = (plotId, photoId) => request(`/api/plots/${plotId}/photos/${photoId}`, "DELETE");
 // Newest first. A plot with no readings gives an empty list, not an error.

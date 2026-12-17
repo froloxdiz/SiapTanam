@@ -267,7 +267,7 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
           <div>
             <p className="mb-1 font-label text-label-md text-on-surface-variant">{t("form.s5")}</p>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} className="sr-only" id="plot-photo" />
-            {preview ? (
+            {photo && preview ? (
               <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
                 <img src={preview} alt={t("form.photoPreview")} className="h-48 w-full object-cover" />
                 <div className="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm">

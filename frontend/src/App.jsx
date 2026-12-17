@@ -14,6 +14,7 @@ import RekomendasiTanam from "./screens/RekomendasiTanam.jsx";
 import Landing from "./screens/Landing.jsx";
 import BottomNav from "./ui/BottomNav.jsx";
 import TopNav from "./ui/TopNav.jsx";
+import ErrorBoundary from "./ui/ErrorBoundary.jsx";
 import { Loading } from "./ui/Feedback.jsx";
 
 // Hash routes, numbered as the screens of the Stitch design:
@@ -103,7 +104,7 @@ function Shell() {
   } else if (sub === "warnings") {
     screen = <Peringatan key={id} plotId={id} onBack={() => go(`/plots/${id}/recommendation`)} onHome={() => go("/")} onStart={() => go(`/plots/${id}/analysis`)} />;
   } else if (m) {
-    screen = <DataLahan key={id} plotId={id} onBack={() => go("/data")} onAddPhoto={() => go(`/plots/${id}/photo`)} onAnalysis={() => go(`/plots/${id}/analysis`)} onPhotosChanged={load} />;
+    screen = <DataLahan key={id} plotId={id} onBack={() => go("/data")} onAddPhoto={() => go(`/plots/${id}/photo`)} onAnalysis={() => go(`/plots/${id}/analysis`)} onPhotosChanged={load} onPlotDeleted={() => { load(); go("/"); }} />;
   } else if (route === "/data" || route === "/advice") {
     const mode = route === "/data" ? "data" : "advice";
     screen = (
@@ -139,7 +140,8 @@ function Shell() {
       <TopNav active={tabFor(route, sub, !!m)} go={go} onHome={() => go("/welcome")} onRegister={() => go("/new")} />
       {/* Phones: one column with the bottom menu. Desktop (lg): a wide page under the top bar, as on the landing page. */}
       <div className="relative mx-auto min-h-screen max-w-md pb-16 lg:max-w-6xl lg:px-gutter-lg lg:pb-section">
-        {screen}
+        {/* A crash in one screen shows a message instead of a blank page; changing route resets it. */}
+        <ErrorBoundary key={route} onHome={() => go("/")}>{screen}</ErrorBoundary>
       </div>
       <BottomNav active={tabFor(route, sub, !!m)} go={go} />
     </div>
