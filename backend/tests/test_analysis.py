@@ -314,3 +314,27 @@ def test_delete_photo_removes_derived_results_but_keeps_other_photos(client, plo
     assert client.get(f"/api/plots/{pid}/recommendations/latest").status_code == 404
     assert client.get(f"/api/plots/{pid}").status_code == 200           # the plot and its readings stay
     assert client.get(f"/api/plots/{pid}/readings").json()
+
+
+def test_delete_plot_removes_everything_of_that_plot_only(client, plot_with_photo, plot, reading, make_image):
+    from app.storage import get_storage
+    pid = plot_with_photo["id"]
+    reading(plot_with_photo, soil_ph=6.0, soil_moisture_pct=70, soil_temperature_c=19)
+    reading(plot, soil_ph=6.5)
+    client.post(f"/api/plots/{pid}/photos", files={"photo": ("b.jpg", make_image(), "image/jpeg")})
+    assert client.post(f"/api/plots/{pid}/soil-analysis").status_code == 201
+    assert client.post(f"/api/plots/{pid}/suitability").status_code == 201
+    assert client.post(f"/api/plots/{pid}/recommendations", json={}).status_code == 201
+    paths = [get_storage().root / p["url"].removeprefix("/media/") for p in client.get(f"/api/plots/{pid}/photos").json()]
+    assert len(paths) == 2 and all(p.exists() for p in paths)
+
+    res = client.delete(f"/api/plots/{pid}")
+    assert res.status_code == 204 and res.content == b""
+    assert client.get(f"/api/plots/{pid}").status_code == 404
+    assert client.get(f"/api/plots/{pid}/photos").status_code == 404
+    assert not any(p.exists() for p in paths)                          # files removed from storage
+    assert [p["id"] for p in client.get("/api/plots").json()] == [plot["id"]]
+    assert client.get(f"/api/plots/{plot['id']}/readings").json()      # the other plot keeps its data
+
+    again = client.delete(f"/api/plots/{pid}")
+    assert again.status_code == 404 and again.json()["detail"]["code"] == "plot_not_found"

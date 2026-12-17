@@ -6,7 +6,7 @@ import { cropLabel } from "../lib/plotMeta.js";
 import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import { Card, Collapsible } from "../ui/Card.jsx";
-import DeletePhotoPanel from "../ui/DeletePhotoPanel.jsx";
+import DeletePhotoPanel, { DeletePlotPanel } from "../ui/DeletePhotoPanel.jsx";
 import { Banner, EmptyState, ErrorBox, ErrorState, Loading, Skeleton } from "../ui/Feedback.jsx";
 import { TwoCol } from "../ui/Layout.jsx";
 import { BackHeader, HeaderIconButton } from "../ui/Headers.jsx";
@@ -226,9 +226,10 @@ function Details({ plot }) {
   );
 }
 
-export default function DataLahan({ plotId, onBack, onAddPhoto, onAnalysis, onPhotosChanged }) {
+export default function DataLahan({ plotId, onBack, onAddPhoto, onAnalysis, onPhotosChanged, onPlotDeleted }) {
   const { t, num, errorText } = useI18n();
   const [plot, setPlot] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [plotError, setPlotError] = useState(null);
   const [rows, setRows] = useState(null); // null while the first load runs
@@ -311,6 +312,15 @@ export default function DataLahan({ plotId, onBack, onAddPhoto, onAnalysis, onPh
                 </div>
                 <Button className="order-3 mt-gutter-xs lg:order-none lg:mt-0" onClick={onAnalysis}>{t("dash.toAnalysis")}</Button>
                 <div className="order-5 lg:order-none"><Details plot={plot} /></div>
+                <div className="order-6 flex flex-col lg:order-none">
+                  {confirmDelete ? (
+                    <DeletePlotPanel plot={plot} onCancel={() => setConfirmDelete(false)} onDeleted={onPlotDeleted} />
+                  ) : (
+                    <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center justify-center gap-gutter-xs self-center py-1 font-label text-label-md text-error hover:underline">
+                      <Icon name="delete" className="text-[18px]" />{t("plot.delete")}
+                    </button>
+                  )}
+                </div>
               </>
             ) : (
               <Skeleton className="order-2 h-32 lg:order-none" />

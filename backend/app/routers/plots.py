@@ -203,6 +203,25 @@ def update_plot(plot_id: uuid.UUID, payload: PlotUpdate, db: Session = Depends(g
     return plots_out(db, [plot])[0]
 
 
+@router.delete("/{plot_id}", status_code=204)
+def delete_plot(plot_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Delete a plot with everything recorded for it.
+
+    Photos, sensor readings, soil analyses, crop suitability runs and recommendations go with it through
+    ON DELETE CASCADE in the database. The photo files are removed from storage after the commit.
+    """
+    plot = get_plot_or_404(db, plot_id)
+    keys = list(db.scalars(select(PlotPhoto.photo_key).where(PlotPhoto.plot_id == plot_id)))
+    db.delete(plot)
+    db.commit()
+    for key in keys:
+        try:
+            get_storage().delete(key)
+        except Exception:  # the rows are already gone; a leftover file is harmless, so do not fail the request
+            log.exception("Plot deleted but the file %s could not be removed from storage", key)
+    return Response(status_code=204)
+
+
 @router.post("/{plot_id}/photos", response_model=PhotoOut, status_code=201)
 async def add_photo(plot_id: uuid.UUID, photo: Annotated[UploadFile, File()], db: Session = Depends(get_db)):
     """Add one more soil photo to an existing plot (multipart field `photo`)."""
