@@ -1,7 +1,7 @@
 import { useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
 
-const TABS = [
+export const TABS = [
   { id: "plots", icon: "eco", label: "nav.plots", to: "/" },
   { id: "data", icon: "monitoring", label: "nav.data", to: "/data" },
   { id: "advice", icon: "lightbulb", label: "nav.advice", to: "/advice" },
@@ -11,7 +11,7 @@ const TABS = [
 export default function BottomNav({ active, go }) {
   const { t } = useI18n();
   return (
-    <nav aria-label={t("nav.menu")} className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-container-lowest">
+    <nav aria-label={t("nav.menu")} className="fixed inset-x-0 bottom-0 z-30 border-t lg:hidden border-outline-variant bg-surface-container-lowest">
       <div className="mx-auto grid h-16 max-w-md grid-cols-3">
         {TABS.map((tab) => {
           const on = tab.id === active;

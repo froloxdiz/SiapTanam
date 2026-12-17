@@ -13,6 +13,7 @@ import PilihLahan from "./screens/PilihLahan.jsx";
 import RekomendasiTanam from "./screens/RekomendasiTanam.jsx";
 import Landing from "./screens/Landing.jsx";
 import BottomNav from "./ui/BottomNav.jsx";
+import TopNav from "./ui/TopNav.jsx";
 import { Loading } from "./ui/Feedback.jsx";
 
 // Hash routes, numbered as the screens of the Stitch design (design-reference/):
@@ -134,8 +135,12 @@ function Shell() {
   }
 
   return (
-    <div className="relative mx-auto min-h-screen max-w-md pb-16">
-      {screen}
+    <div className="min-h-screen">
+      <TopNav active={tabFor(route, sub, !!m)} go={go} onHome={() => go("/welcome")} onRegister={() => go("/new")} />
+      {/* Phones: one column with the bottom menu. Desktop (lg): a wide page under the top bar, as on the landing page. */}
+      <div className="relative mx-auto min-h-screen max-w-md pb-16 lg:max-w-6xl lg:px-gutter-lg lg:pb-section">
+        {screen}
+      </div>
       <BottomNav active={tabFor(route, sub, !!m)} go={go} />
     </div>
   );

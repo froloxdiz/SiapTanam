@@ -12,12 +12,12 @@ import Icon from "../ui/Icon.jsx";
 export function Confirmation({ title, body, children, actions }) {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col justify-center px-gutter-md py-gutter-xl">
-      <main className="mx-auto flex w-full max-w-sm flex-col items-center gap-gutter-lg text-center">
+      <main className="mx-auto flex w-full max-w-sm flex-col lg:max-w-md items-center gap-gutter-lg text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary-container text-primary">
           <Icon name="check_circle" filled className="text-[36px]" />
         </div>
         <div className="flex flex-col gap-gutter-xs">
-          <h1 className="font-display text-display-md-mobile text-on-surface">{title}</h1>
+          <h1 className="font-display text-display-md-mobile text-on-surface lg:text-display-md">{title}</h1>
           <p className="font-body text-body-md text-on-surface-variant text-pretty">{body}</p>
         </div>
         {children}

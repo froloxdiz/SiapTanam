@@ -18,13 +18,15 @@ export default function Peringatan({ plotId, onBack, onHome, onStart }) {
   return (
     <div>
       <BackHeader title={t("wr.title")} subtitle={t("wr.subtitle")} onBack={onBack} backLabel={t("rec.backLabelWarn")} />
-      <main className="flex flex-col gap-gutter-md px-gutter-md pb-24 pt-gutter-md">
+      <main className="flex flex-col gap-gutter-md px-gutter-md lg:px-0 pb-24 pt-gutter-md">
         {status === "loading" && <Loading count={3} height="h-28" />}
         {status === "error" && <ErrorState message={errorText(state.error)} onRetry={() => reload()} />}
         {status === "empty" && <RecommendationEmpty onStart={onStart} />}
         {status === "ready" && (
           <>
             {rec.is_sample_data && <p className="font-body text-body-sm text-on-surface-variant text-pretty">{t("wr.banner")}</p>}
+            {/* Desktop: the three categories side by side. */}
+            <div className="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
             {rec.warnings.map((w) => {
               const safe = w.status === "aman";
               const ink = safe ? "text-on-secondary-container" : "text-on-warning-container";
@@ -41,12 +43,13 @@ export default function Peringatan({ plotId, onBack, onHome, onStart }) {
                 </article>
               );
             })}
+            </div>
             <section className="rounded-xl border border-outline-variant bg-surface-container-low p-gutter-md">
               <p className="font-body text-body-sm text-on-surface-variant text-pretty">{t("wr.note")}</p>
             </section>
           </>
         )}
-        <Button onClick={onHome}>{t("wr.back")}</Button>
+        <Button onClick={onHome} className="lg:w-auto lg:self-start lg:px-10">{t("wr.back")}</Button>
       </main>
     </div>
   );

@@ -6,6 +6,7 @@ import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import { Collapsible, ProgressBar } from "../ui/Card.jsx";
 import { EmptyState, ErrorState, Loading } from "../ui/Feedback.jsx";
+import { TwoCol } from "../ui/Layout.jsx";
 import { BackHeader } from "../ui/Headers.jsx";
 
 // Screen 11: every seeded crop ranked from most to least suitable. Opening the screen scores the plot again,
@@ -82,13 +83,13 @@ export default function KecocokanTanaman({ plotId, onBack, onNext, onWarnings, o
   );
 
   if (state.status === "loading") {
-    return <div>{header}<main className="px-gutter-md py-gutter-md"><Loading count={4} height="h-24" caption={t("cm.running")} /></main></div>;
+    return <div>{header}<main className="px-gutter-md lg:px-0 py-gutter-md"><Loading count={4} height="h-24" caption={t("cm.running")} /></main></div>;
   }
   if (state.status === "error") {
     return (
       <div>
         {header}
-        <main className="px-gutter-md py-gutter-md">
+        <main className="px-gutter-md lg:px-0 py-gutter-md">
           {state.error.code === "no_inputs" ? (
             <EmptyState icon="lightbulb" title={t("cm.empty")} body={t("cm.emptyBody")}>
               <Button onClick={onStart}>{t("cm.toAnalysis")}</Button>
@@ -109,37 +110,43 @@ export default function KecocokanTanaman({ plotId, onBack, onNext, onWarnings, o
   return (
     <div>
       {header}
-      <main className="flex flex-col gap-gutter-md px-gutter-md pb-24 pt-gutter-md">
-        <p className="font-body text-body-md text-on-surface-variant text-pretty">{t("cm.intro")}</p>
-        <ol className="flex flex-col gap-gutter-sm">
-          {run.items.map((it, idx) => {
-            const tier = TIER[it.tier] ?? TIER.cukup;
-            const first = idx === 0;
-            const weak = it.tier === "kurang_cocok";
-            const pc = model?.used ? model.per_crop?.[it.crop_key] : null;
-            const name = t(`crop.${it.crop_key}`);
-            return (
-              <li key={it.crop_key} className={`flex flex-col gap-gutter-sm rounded-xl bg-surface-container-lowest p-gutter-md ${first ? "border-2 border-primary shadow-sm" : "border border-outline-variant"}`}>
-                <div className="flex items-center justify-between gap-gutter-sm">
-                  <div className="flex min-w-0 items-center gap-gutter-sm">
-                    <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm ${first ? "bg-primary text-on-primary" : `bg-surface-container ${weak ? "text-on-surface-variant" : "text-on-surface"}`}`}>{it.rank}</span>
-                    <h2 className="truncate font-sans text-headline-sm text-on-surface">{name}</h2>
-                  </div>
-                  <Badge tone={tier.badge}>{t(`tier.${it.tier}`)}</Badge>
-                </div>
-                <div className="flex items-center justify-between text-on-surface-variant">
-                  <span className="font-body text-body-sm">{t("cm.match")}</span>
-                  <span className={`font-mono text-mono-md tabular-nums ${first ? "text-primary" : weak ? "text-on-surface-variant" : "text-on-surface"}`}>{it.score} / 100</span>
-                </div>
-                <ProgressBar percent={it.score} color={tier.bar} label={name} />
-                {pc && <p className="font-mono text-mono-sm text-outline">{t("cm.parts", { rule: pc.rule_score, model: pc.model_score })}</p>}
-              </li>
-            );
-          })}
-        </ol>
-        <p className="font-body text-body-sm text-on-surface-variant text-pretty">{t("cm.basis", { list })} {t("cm.refNote")}</p>
-        <Button onClick={onNext}>{t("cm.next")}</Button>
-        <ModelPanel model={model} />
+      <main className="flex flex-col gap-gutter-md px-gutter-md lg:px-0 pb-24 pt-gutter-md">
+        <TwoCol
+          left={<>
+            <p className="font-body text-body-md text-on-surface-variant text-pretty">{t("cm.intro")}</p>
+            <ol className="flex flex-col gap-gutter-sm">
+              {run.items.map((it, idx) => {
+                const tier = TIER[it.tier] ?? TIER.cukup;
+                const first = idx === 0;
+                const weak = it.tier === "kurang_cocok";
+                const pc = model?.used ? model.per_crop?.[it.crop_key] : null;
+                const name = t(`crop.${it.crop_key}`);
+                return (
+                  <li key={it.crop_key} className={`flex flex-col gap-gutter-sm rounded-xl bg-surface-container-lowest p-gutter-md ${first ? "border-2 border-primary shadow-sm" : "border border-outline-variant"}`}>
+                    <div className="flex items-center justify-between gap-gutter-sm">
+                      <div className="flex min-w-0 items-center gap-gutter-sm">
+                        <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm ${first ? "bg-primary text-on-primary" : `bg-surface-container ${weak ? "text-on-surface-variant" : "text-on-surface"}`}`}>{it.rank}</span>
+                        <h2 className="truncate font-sans text-headline-sm text-on-surface">{name}</h2>
+                      </div>
+                      <Badge tone={tier.badge}>{t(`tier.${it.tier}`)}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between text-on-surface-variant">
+                      <span className="font-body text-body-sm">{t("cm.match")}</span>
+                      <span className={`font-mono text-mono-md tabular-nums ${first ? "text-primary" : weak ? "text-on-surface-variant" : "text-on-surface"}`}>{it.score} / 100</span>
+                    </div>
+                    <ProgressBar percent={it.score} color={tier.bar} label={name} />
+                    {pc && <p className="font-mono text-mono-sm text-outline">{t("cm.parts", { rule: pc.rule_score, model: pc.model_score })}</p>}
+                  </li>
+                );
+              })}
+            </ol>
+          </>}
+          right={<>
+            <p className="font-body text-body-sm text-on-surface-variant text-pretty">{t("cm.basis", { list })} {t("cm.refNote")}</p>
+            <Button onClick={onNext}>{t("cm.next")}</Button>
+            <ModelPanel model={model} />
+          </>}
+        />
       </main>
     </div>
   );

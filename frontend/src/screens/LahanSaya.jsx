@@ -59,9 +59,11 @@ export default function LahanSaya({ plots, loading, error, onRegister, onView, o
   return (
     <div>
       <AppHeader brand onHome={onHome} kicker={`${t("app.name")} · ${t("app.village")}`} title={t("list.title")} count={loading || error ? null : t("list.plots", { n: plots.length })} />
-      <main className="flex flex-col gap-gutter-md px-gutter-md pb-24">
-        <p className="font-body text-body-md text-on-surface-variant text-pretty">{t("list.subtitle")}</p>
-        <Button icon="add" onClick={onRegister}>{t("list.add")}</Button>
+      <main className="flex flex-col gap-gutter-md px-gutter-md lg:px-0 pb-24">
+        <div className="flex flex-col gap-gutter-md lg:flex-row lg:items-center lg:justify-between">
+          <p className="font-body text-body-md text-on-surface-variant text-pretty">{t("list.subtitle")}</p>
+          <Button icon="add" onClick={onRegister} className="lg:w-auto lg:shrink-0">{t("list.add")}</Button>
+        </div>
         {loading ? (
           <Loading count={2} height="h-80" />
         ) : error ? (
@@ -69,7 +71,9 @@ export default function LahanSaya({ plots, loading, error, onRegister, onView, o
         ) : plots.length === 0 ? (
           <EmptyState icon="yard" body={t("list.empty")} />
         ) : (
-          plots.map((p, i) => <PlotCard key={p.id} plot={p} index={i} onView={onView} onAddPhoto={onAddPhoto} />)
+          <div className="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
+            {plots.map((p, i) => <PlotCard key={p.id} plot={p} index={i} onView={onView} onAddPhoto={onAddPhoto} />)}
+          </div>
         )}
       </main>
     </div>

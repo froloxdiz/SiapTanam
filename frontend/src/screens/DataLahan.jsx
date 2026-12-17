@@ -8,6 +8,7 @@ import Button from "../ui/Button.jsx";
 import { Card, Collapsible } from "../ui/Card.jsx";
 import DeletePhotoPanel from "../ui/DeletePhotoPanel.jsx";
 import { Banner, EmptyState, ErrorBox, ErrorState, Loading, Skeleton } from "../ui/Feedback.jsx";
+import { TwoCol } from "../ui/Layout.jsx";
 import { BackHeader, HeaderIconButton } from "../ui/Headers.jsx";
 import Icon from "../ui/Icon.jsx";
 
@@ -262,7 +263,7 @@ export default function DataLahan({ plotId, onBack, onAddPhoto, onAnalysis, onPh
     return (
       <div>
         <BackHeader title={t("dash.fallbackTitle")} onBack={onBack} backLabel={t("dash.backLabel")} />
-        <main className="px-gutter-md py-gutter-md"><ErrorState message={errorText(plotError)} onRetry={loadPlot} /></main>
+        <main className="px-gutter-md lg:px-0 py-gutter-md"><ErrorState message={errorText(plotError)} onRetry={loadPlot} /></main>
       </div>
     );
   }
@@ -277,32 +278,45 @@ export default function DataLahan({ plotId, onBack, onAddPhoto, onAnalysis, onPh
         backLabel={t("dash.backLabel")}
         right={<HeaderIconButton icon="refresh" label={t("dash.refreshLabel")} spinning={refreshing} disabled={refreshing} onClick={() => { loadSensors(); loadPlot(); }} />}
       />
-      <main className="flex flex-col gap-gutter-md px-gutter-md pb-24 pt-gutter-md">
-        {rows === null && !sensorError ? (
-          <Loading count={3} height="h-24" />
-        ) : rows === null ? (
-          <ErrorState message={errorText(sensorError)} onRetry={loadSensors} />
-        ) : rows.length === 0 ? (
-          <EmptyState icon="sensors" title={t("dash.empty")} body={t("dash.emptyHint")}>
-            <Button variant="secondary" icon="refresh" onClick={loadSensors} disabled={refreshing}>{refreshing ? t("dash.checking") : t("dash.checkAgain")}</Button>
-          </EmptyState>
-        ) : (
-          <>
-            <Sensors rows={rows} now={now} />
-            {sensorError && <ErrorBox>{t("dash.updateFailed", { msg: errorText(sensorError) })}</ErrorBox>}
-          </>
-        )}
-
-        {plot ? (
-          <>
-            <Photos plot={plot} photos={photos} onAddPhoto={onAddPhoto} onDeleted={(id) => { setPhotos((l) => l.filter((p) => p.id !== id)); onPhotosChanged?.(); }} />
-            <Button className="mt-gutter-xs" onClick={onAnalysis}>{t("dash.toAnalysis")}</Button>
-            {rows?.length > 0 && <ChartAndHistory rows={rows} />}
-            <Details plot={plot} />
-          </>
-        ) : (
-          <Skeleton className="h-32" />
-        )}
+      <main className="flex flex-col gap-gutter-md px-gutter-md lg:px-0 pb-24 pt-gutter-md">
+        {/* Desktop: readings and chart on the left, photos and plot details on the right. order-N keeps the phone sequence. */}
+        <TwoCol
+          interleave
+          left={
+            <>
+              <div className="order-1 flex flex-col gap-gutter-md lg:order-none">
+                {rows === null && !sensorError ? (
+                  <Loading count={3} height="h-24" />
+                ) : rows === null ? (
+                  <ErrorState message={errorText(sensorError)} onRetry={loadSensors} />
+                ) : rows.length === 0 ? (
+                  <EmptyState icon="sensors" title={t("dash.empty")} body={t("dash.emptyHint")}>
+                    <Button variant="secondary" icon="refresh" onClick={loadSensors} disabled={refreshing}>{refreshing ? t("dash.checking") : t("dash.checkAgain")}</Button>
+                  </EmptyState>
+                ) : (
+                  <>
+                    <Sensors rows={rows} now={now} />
+                    {sensorError && <ErrorBox>{t("dash.updateFailed", { msg: errorText(sensorError) })}</ErrorBox>}
+                  </>
+                )}
+              </div>
+              {plot && rows?.length > 0 && <div className="order-4 lg:order-none"><ChartAndHistory rows={rows} /></div>}
+            </>
+          }
+          right={
+            plot ? (
+              <>
+                <div className="order-2 lg:order-none">
+                  <Photos plot={plot} photos={photos} onAddPhoto={onAddPhoto} onDeleted={(id) => { setPhotos((l) => l.filter((p) => p.id !== id)); onPhotosChanged?.(); }} />
+                </div>
+                <Button className="order-3 mt-gutter-xs lg:order-none lg:mt-0" onClick={onAnalysis}>{t("dash.toAnalysis")}</Button>
+                <div className="order-5 lg:order-none"><Details plot={plot} /></div>
+              </>
+            ) : (
+              <Skeleton className="order-2 h-32 lg:order-none" />
+            )
+          }
+        />
       </main>
     </div>
   );

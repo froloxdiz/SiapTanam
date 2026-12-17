@@ -169,89 +169,92 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
       className="flex min-h-screen flex-col"
     >
       <BackHeader title={t("form.title")} subtitle={t("form.intro")} onBack={onCancel} backLabel={t("form.backLabel")} />
-      <main className="flex flex-1 flex-col gap-gutter-lg px-gutter-md pb-24 pt-gutter-lg">
+      <main className="flex flex-1 flex-col gap-gutter-lg px-gutter-md lg:px-0 pb-24 pt-gutter-lg">
         <Card className="flex flex-col gap-gutter-sm">
           <label htmlFor="nama-lahan" className="font-title text-title-md text-on-surface">{t("form.name")}</label>
           <input id="nama-lahan" className={inputClass} value={f.name} onChange={(e) => update({ name: e.target.value })} placeholder={t("form.namePh")} maxLength={120} aria-invalid={!!errors.name} />
           <FieldError>{msg(errors.name)}</FieldError>
         </Card>
 
-        <Section n={1} title={t("form.s1")}>
-          <Button variant="tonal" size="md" icon={f.latitude ? "check" : "my_location"} onClick={useLocation} disabled={locating}>
-            {locating ? t("form.locating") : t("form.useLocation")}
-          </Button>
-          {f.latitude ? (
-            <p className="-mt-gutter-sm flex items-center gap-gutter-xs font-label text-label-md text-primary">
-              <Icon name="location_on" className="text-[16px]" /> {t("form.locationSaved", { lat: f.latitude, lng: f.longitude })}
-            </p>
-          ) : (
-            <p className="-mt-gutter-sm font-body text-body-sm text-on-surface-variant">{t("form.locationHint")}</p>
-          )}
-          <div className="grid grid-cols-1 gap-gutter-sm">
-            <div>
-              <FieldLabel htmlFor="rw-lahan">{t("form.village")}</FieldLabel>
-              <input id="rw-lahan" className={`${inputClass} py-2.5`} value={f.village} onChange={(e) => update({ village: e.target.value })} placeholder={t("form.villagePh")} maxLength={120} />
+        {/* Desktop: the four numbered sections sit two by two. */}
+        <div className="flex flex-col gap-gutter-lg lg:grid lg:grid-cols-2 lg:items-start">
+          <Section n={1} title={t("form.s1")}>
+            <Button variant="tonal" size="md" icon={f.latitude ? "check" : "my_location"} onClick={useLocation} disabled={locating}>
+              {locating ? t("form.locating") : t("form.useLocation")}
+            </Button>
+            {f.latitude ? (
+              <p className="-mt-gutter-sm flex items-center gap-gutter-xs font-label text-label-md text-primary">
+                <Icon name="location_on" className="text-[16px]" /> {t("form.locationSaved", { lat: f.latitude, lng: f.longitude })}
+              </p>
+            ) : (
+              <p className="-mt-gutter-sm font-body text-body-sm text-on-surface-variant">{t("form.locationHint")}</p>
+            )}
+            <div className="grid grid-cols-1 gap-gutter-sm">
+              <div>
+                <FieldLabel htmlFor="rw-lahan">{t("form.village")}</FieldLabel>
+                <input id="rw-lahan" className={`${inputClass} py-2.5`} value={f.village} onChange={(e) => update({ village: e.target.value })} placeholder={t("form.villagePh")} maxLength={120} />
+              </div>
+              <div>
+                <FieldLabel htmlFor="patokan">{t("form.landmarkOpt")}</FieldLabel>
+                <input id="patokan" className={`${inputClass} py-2.5`} value={f.landmark} onChange={(e) => update({ landmark: e.target.value })} placeholder={t("form.landmarkPh")} maxLength={200} />
+              </div>
             </div>
-            <div>
-              <FieldLabel htmlFor="patokan">{t("form.landmarkOpt")}</FieldLabel>
-              <input id="patokan" className={`${inputClass} py-2.5`} value={f.landmark} onChange={(e) => update({ landmark: e.target.value })} placeholder={t("form.landmarkPh")} maxLength={200} />
+          </Section>
+
+          <Section n={2} title={t("form.s2")}>
+            <div className="flex flex-col gap-gutter-sm">
+              <input
+                id="luas-lahan"
+                name="area"
+                type="text"
+                autoComplete="off"
+                className={`${inputClass} font-mono text-mono-md tabular-nums`}
+                inputMode="decimal"
+                value={f.area}
+                onChange={(e) => update({ area: e.target.value })}
+                placeholder={t("form.areaPh")}
+                aria-label={t("form.s2")}
+                aria-invalid={!!errors.area}
+              />
+              <div className="grid grid-cols-3 gap-gutter-sm" role="group" aria-label={t("form.s2")}>
+                {Object.entries(UNITS).map(([k, u]) => <Pill key={k} active={f.unit === k} onClick={() => update({ unit: k })} className="py-2">{u.label}</Pill>)}
+              </div>
+              <FieldError>{msg(errors.area)}</FieldError>
+              <p className="font-body text-body-sm text-on-surface-variant">
+                {areaM2 != null && f.unit !== "m2" ? `${t("form.areaEquals", { n: num(areaM2, 0) })}. ` : ""}
+                {f.unit === "hektar" ? t("form.areaHektar") : t("form.areaHint")}
+              </p>
             </div>
-          </div>
-        </Section>
+          </Section>
 
-        <Section n={2} title={t("form.s2")}>
-          <div className="flex flex-col gap-gutter-sm">
-            <input
-              id="luas-lahan"
-              name="area"
-              type="text"
-              autoComplete="off"
-              className={`${inputClass} font-mono text-mono-md tabular-nums`}
-              inputMode="decimal"
-              value={f.area}
-              onChange={(e) => update({ area: e.target.value })}
-              placeholder={t("form.areaPh")}
-              aria-label={t("form.s2")}
-              aria-invalid={!!errors.area}
-            />
-            <div className="grid grid-cols-3 gap-gutter-sm" role="group" aria-label={t("form.s2")}>
-              {Object.entries(UNITS).map(([k, u]) => <Pill key={k} active={f.unit === k} onClick={() => update({ unit: k })} className="py-2">{u.label}</Pill>)}
+          <Section n={3} title={t("form.s3")} hint={t("form.s3Hint")}>
+            <div className="flex flex-wrap gap-gutter-sm">
+              {CROPS.map((c) => (
+                <Pill key={c} active={f.crop === c} onClick={() => update({ crop: f.crop === c ? "" : c })} className="px-4 py-2">{t(`crop.${c}`)}</Pill>
+              ))}
             </div>
-            <FieldError>{msg(errors.area)}</FieldError>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              {areaM2 != null && f.unit !== "m2" ? `${t("form.areaEquals", { n: num(areaM2, 0) })}. ` : ""}
-              {f.unit === "hektar" ? t("form.areaHektar") : t("form.areaHint")}
-            </p>
-          </div>
-        </Section>
+            {f.crop === "lainnya" && (
+              <input className={inputClass} value={f.otherCrop} onChange={(e) => update({ otherCrop: e.target.value })} placeholder={t("form.otherCrop")} maxLength={80} aria-label={t("form.otherCrop")} />
+            )}
+          </Section>
 
-        <Section n={3} title={t("form.s3")} hint={t("form.s3Hint")}>
-          <div className="flex flex-wrap gap-gutter-sm">
-            {CROPS.map((c) => (
-              <Pill key={c} active={f.crop === c} onClick={() => update({ crop: f.crop === c ? "" : c })} className="px-4 py-2">{t(`crop.${c}`)}</Pill>
-            ))}
-          </div>
-          {f.crop === "lainnya" && (
-            <input className={inputClass} value={f.otherCrop} onChange={(e) => update({ otherCrop: e.target.value })} placeholder={t("form.otherCrop")} maxLength={80} aria-label={t("form.otherCrop")} />
-          )}
-        </Section>
-
-        <Section n={4} title={t("form.s4")}>
-          <div className="flex flex-col gap-gutter-sm" role="radiogroup" aria-label={t("form.s4")}>
-            {WATER.map((w) => {
-              const on = f.water_source === w;
-              return (
-                <label key={w} className={`flex cursor-pointer items-start gap-gutter-sm rounded-lg border p-gutter-md transition-colors duration-[120ms] ${on ? "border-primary bg-secondary-container" : "border-outline-variant bg-surface-container-low hover:bg-surface-container"}`}>
-                  <input type="radio" name="sumber-air" checked={on} onChange={() => update({ water_source: w })} className="mt-1 h-4 w-4 accent-primary" />
-                  <div>
-                    <p className={`font-title text-title-md ${on ? "text-on-secondary-container" : "text-on-surface"}`}>{t(`water.${w}`)}</p>
-                    <p className={`font-body text-body-sm ${on ? "text-on-secondary-container" : "text-on-surface-variant"}`}>{t(`waterDesc.${w}`)}</p>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-        </Section>
+          <Section n={4} title={t("form.s4")}>
+            <div className="flex flex-col gap-gutter-sm" role="radiogroup" aria-label={t("form.s4")}>
+              {WATER.map((w) => {
+                const on = f.water_source === w;
+                return (
+                  <label key={w} className={`flex cursor-pointer items-start gap-gutter-sm rounded-lg border p-gutter-md transition-colors duration-[120ms] ${on ? "border-primary bg-secondary-container" : "border-outline-variant bg-surface-container-low hover:bg-surface-container"}`}>
+                    <input type="radio" name="sumber-air" checked={on} onChange={() => update({ water_source: w })} className="mt-1 h-4 w-4 accent-primary" />
+                    <div>
+                      <p className={`font-title text-title-md ${on ? "text-on-secondary-container" : "text-on-surface"}`}>{t(`water.${w}`)}</p>
+                      <p className={`font-body text-body-sm ${on ? "text-on-secondary-container" : "text-on-surface-variant"}`}>{t(`waterDesc.${w}`)}</p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </Section>
+        </div>
 
         <Collapsible key={extraOpen ? "open" : "closed"} defaultOpen={extraOpen} icon="add" title={t("form.extra")} subtitle={t("form.extraHint")}>
           <div>
@@ -296,7 +299,7 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
         )}
         {serverError && <ErrorBox>{serverError}</ErrorBox>}
 
-        <Button type="submit" disabled={busy}>{busy ? t("form.saving") : t("form.save")}</Button>
+        <Button type="submit" disabled={busy} className="lg:w-auto lg:self-end lg:px-10">{busy ? t("form.saving") : t("form.save")}</Button>
       </main>
     </form>
   );

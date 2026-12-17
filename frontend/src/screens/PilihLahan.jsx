@@ -92,7 +92,7 @@ export default function PilihLahan({ mode, plots, loading, error, onRetry, onOpe
   return (
     <div>
       <AppHeader onHome={onHome} kicker={t(`pick.kicker.${mode}`)} title={t("pick.title")} count={loading || error ? null : t("list.plots", { n: plots.length })} />
-      <main className="flex flex-col gap-gutter-md px-gutter-md pb-24">
+      <main className="flex flex-col gap-gutter-md px-gutter-md lg:px-0 pb-24">
         <p className="font-body text-body-md text-on-surface-variant text-pretty">{t(`pick.intro.${mode}`)}</p>
         {loading ? (
           <Loading count={2} height="h-44" />
@@ -103,7 +103,8 @@ export default function PilihLahan({ mode, plots, loading, error, onRetry, onOpe
             <Button icon="add" onClick={onRegister}>{t("list.add")}</Button>
           </EmptyState>
         ) : (
-          plots.map((p, i) => (
+          <div className="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
+          {plots.map((p, i) => (
             <a
               key={p.id}
               href={`#/plots/${p.id}`}
@@ -125,7 +126,8 @@ export default function PilihLahan({ mode, plots, loading, error, onRetry, onOpe
               </div>
               {mode === "data" ? <DataBody plot={p} now={now} /> : <AdviceBody plot={p} />}
             </a>
-          ))
+          ))}
+          </div>
         )}
       </main>
     </div>
