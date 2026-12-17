@@ -24,7 +24,7 @@ photo that is not soil, so a low confidence (below 65%) shows a "take the photo 
 Stack: React + Vite + Tailwind CSS 4, FastAPI, SQLAlchemy + Alembic, PostgreSQL 16, S3 compatible photo storage
 with a local disk fallback.
 
-The screens follow the Google Stitch design in `design-reference/` (mobile first, bottom navigation: Lahan,
+The screens follow the Google Stitch design (mobile first, bottom navigation: Lahan,
 Data lahan, Saran). The website is in Indonesian by default, with an ID / EN switch in the header. The choice is
 remembered.
 

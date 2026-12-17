@@ -5,7 +5,7 @@ import { buttonClass } from "../ui/Button.jsx";
 import Icon from "../ui/Icon.jsx";
 import LangToggle from "../ui/LangToggle.jsx";
 
-// Landing page, a port of design-reference/.../siap_tanam_landing_page. Full width, outside the mobile app shell.
+// Landing page, a port of the Stitch landing page design. Full width, outside the mobile app shell.
 // The preview numbers (Kebun Atas, 86/100 ...) are fixed example text, as in the design.
 
 function scrollTo(id) {

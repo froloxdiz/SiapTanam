@@ -1,4 +1,4 @@
-// Photos from the Stitch design, compressed to WebP (originals in design-reference/).
+// Photos from the Stitch design, compressed to WebP.
 import cabbage from "../assets/stitch/cabbage.webp";
 import farmTerraces from "../assets/stitch/farm-terraces.webp";
 import fieldHome from "../assets/stitch/field-home.webp";

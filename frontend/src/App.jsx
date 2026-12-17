@@ -16,7 +16,7 @@ import BottomNav from "./ui/BottomNav.jsx";
 import TopNav from "./ui/TopNav.jsx";
 import { Loading } from "./ui/Feedback.jsx";
 
-// Hash routes, numbered as the screens of the Stitch design (design-reference/):
+// Hash routes, numbered as the screens of the Stitch design:
 //   #/welcome                    landing page (shown once on the first visit)
 //   #/                           1  Lahan Saya
 //   #/new                        2  Daftarkan lahan
