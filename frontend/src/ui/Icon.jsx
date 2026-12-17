@@ -2,6 +2,7 @@
 // so the app works offline and only the icons listed here end up in the build. Add an icon: import it and list it below.
 import i_eco from "@material-symbols/svg-400/outlined/eco.svg?raw";
 import i_eco_fill from "@material-symbols/svg-400/outlined/eco-fill.svg?raw";
+import i_home from "@material-symbols/svg-400/outlined/home.svg?raw";
 import i_monitoring from "@material-symbols/svg-400/outlined/monitoring.svg?raw";
 import i_monitoring_fill from "@material-symbols/svg-400/outlined/monitoring-fill.svg?raw";
 import i_lightbulb from "@material-symbols/svg-400/outlined/lightbulb.svg?raw";
@@ -46,6 +47,7 @@ import i_location_on from "@material-symbols/svg-400/outlined/location_on.svg?ra
 const ICONS = {
   "eco": i_eco,
   "eco-fill": i_eco_fill,
+  "home": i_home,
   "monitoring": i_monitoring,
   "monitoring-fill": i_monitoring_fill,
   "lightbulb": i_lightbulb,

@@ -114,6 +114,7 @@ function Shell() {
         error={error}
         onRetry={load}
         onRegister={() => go("/new")}
+        onHome={() => go("/welcome")}
         onOpen={(pid) => go(mode === "data" ? `/plots/${pid}` : `/plots/${pid}/suitability`)}
       />
     );
@@ -124,6 +125,7 @@ function Shell() {
         loading={loading}
         error={error}
         onRegister={() => go("/new")}
+        onHome={() => go("/welcome")}
         onView={(pid) => go(`/plots/${pid}`)}
         onAddPhoto={(pid) => go(`/plots/${pid}/photo`)}
         onRetry={load}

@@ -52,6 +52,9 @@ function Pill({ active, children, onClick, className = "" }) {
   );
 }
 
+// People type "1,5" as often as "1.5" for a decimal number.
+const toNumber = (v) => Number(String(v).trim().replace(",", "."));
+
 const empty = { name: "", village: "", landmark: "", latitude: "", longitude: "", area: "", unit: "m2", elevation: "", crop: "", otherCrop: "", water_source: "", notes: "" };
 
 export default function DaftarkanLahan({ onCreated, onCancel }) {
@@ -79,7 +82,7 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
   function validate(v, file) {
     const e = {};
     if (!v.name.trim()) e.name = "form.nameRequired";
-    if (v.area !== "" && !(Number(v.area) > 0)) e.area = "form.areaInvalid";
+    if (v.area.trim() !== "" && !(toNumber(v.area) > 0)) e.area = "form.areaInvalid";
     if (v.elevation !== "" && !(/^\d+$/.test(v.elevation.trim()) && Number(v.elevation) <= 5000)) e.elevation = "form.elevInvalid";
     if (file) {
       if (!TYPES.includes(file.type)) e.photo = "err.photo_type";
@@ -93,7 +96,7 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
     if (touched) setErrors(validate(next, photo));
   };
   const msg = (key) => (key ? t(key, { mb: MAX_PHOTO_MB }) : null);
-  const areaM2 = f.area !== "" && Number(f.area) > 0 ? Number(f.area) * UNITS[f.unit].toM2 : null;
+  const areaM2 = f.area.trim() !== "" && toNumber(f.area) > 0 ? toNumber(f.area) * UNITS[f.unit].toM2 : null;
 
   const useLocation = () => {
     setServerError("");
@@ -157,7 +160,14 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex min-h-screen flex-col">
+    <form
+      onSubmit={submit}
+      // Enter in a one-line field must not save the plot halfway through the form; only "Simpan" saves.
+      onKeyDown={(e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); }}
+      noValidate
+      autoComplete="off"
+      className="flex min-h-screen flex-col"
+    >
       <BackHeader title={t("form.title")} subtitle={t("form.intro")} onBack={onCancel} backLabel={t("form.backLabel")} />
       <main className="flex flex-1 flex-col gap-gutter-lg px-gutter-md pb-24 pt-gutter-lg">
         <Card className="flex flex-col gap-gutter-sm">
@@ -192,6 +202,10 @@ export default function DaftarkanLahan({ onCreated, onCancel }) {
         <Section n={2} title={t("form.s2")}>
           <div className="flex flex-col gap-gutter-sm">
             <input
+              id="luas-lahan"
+              name="area"
+              type="text"
+              autoComplete="off"
               className={`${inputClass} font-mono text-mono-md tabular-nums`}
               inputMode="decimal"
               value={f.area}

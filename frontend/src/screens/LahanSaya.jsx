@@ -54,11 +54,11 @@ export function PlotCard({ plot, index, onView, onAddPhoto }) {
   );
 }
 
-export default function LahanSaya({ plots, loading, error, onRegister, onView, onAddPhoto, onRetry }) {
+export default function LahanSaya({ plots, loading, error, onRegister, onView, onAddPhoto, onRetry, onHome }) {
   const { t } = useI18n();
   return (
     <div>
-      <AppHeader brand kicker={`${t("app.name")} · ${t("app.village")}`} title={t("list.title")} count={loading || error ? null : t("list.plots", { n: plots.length })} />
+      <AppHeader brand onHome={onHome} kicker={`${t("app.name")} · ${t("app.village")}`} title={t("list.title")} count={loading || error ? null : t("list.plots", { n: plots.length })} />
       <main className="flex flex-col gap-gutter-md px-gutter-md pb-24">
         <p className="font-body text-body-md text-on-surface-variant text-pretty">{t("list.subtitle")}</p>
         <Button icon="add" onClick={onRegister}>{t("list.add")}</Button>

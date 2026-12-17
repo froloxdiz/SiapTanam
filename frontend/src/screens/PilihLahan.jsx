@@ -85,13 +85,13 @@ function AdviceBody({ plot }) {
   );
 }
 
-export default function PilihLahan({ mode, plots, loading, error, onRetry, onOpen, onRegister }) {
+export default function PilihLahan({ mode, plots, loading, error, onRetry, onOpen, onRegister, onHome }) {
   const { t, num } = useI18n();
   const now = useNow();
   const water = (p) => (p.water_source ? t(`waterShort.${p.water_source}`) : null);
   return (
     <div>
-      <AppHeader kicker={t(`pick.kicker.${mode}`)} title={t("pick.title")} count={loading || error ? null : t("list.plots", { n: plots.length })} />
+      <AppHeader onHome={onHome} kicker={t(`pick.kicker.${mode}`)} title={t("pick.title")} count={loading || error ? null : t("list.plots", { n: plots.length })} />
       <main className="flex flex-col gap-gutter-md px-gutter-md pb-24">
         <p className="font-body text-body-md text-on-surface-variant text-pretty">{t(`pick.intro.${mode}`)}</p>
         {loading ? (

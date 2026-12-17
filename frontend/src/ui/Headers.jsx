@@ -4,22 +4,32 @@ import Icon from "./Icon.jsx";
 import LangToggle from "./LangToggle.jsx";
 
 // Header of a top-level tab screen (Lahan Saya, Pilih lahan): kicker, big Fraunces title, count pill, language switch.
-export function AppHeader({ kicker, title, count, brand = false }) {
+// With onHome, the leaf logo and a home button next to the language switch lead back to the landing page.
+export function AppHeader({ kicker, title, count, brand = false, onHome }) {
+  const { t } = useI18n();
+  const logoClass = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary";
   return (
     <header className="flex items-center justify-between gap-gutter-sm px-gutter-md pb-gutter-md pt-gutter-lg">
       <div className="flex min-w-0 items-center gap-gutter-sm">
-        {brand && (
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+        {brand && (onHome ? (
+          <button type="button" onClick={onHome} aria-label={t("nav.home")} title={t("nav.home")} className={`${logoClass} transition-colors duration-[120ms] hover:bg-primary-container`}>
+            <Icon name="eco" className="text-[20px]" />
+          </button>
+        ) : (
+          <span className={logoClass}>
             <Icon name="eco" className="text-[20px]" />
           </span>
-        )}
+        ))}
         <div className="min-w-0">
           <p className="truncate font-label text-label-md text-primary">{kicker}</p>
           <h1 className="truncate font-display text-display-md-mobile text-on-surface">{title}</h1>
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-gutter-sm">
-        <LangToggle />
+        <div className="flex items-center gap-gutter-sm">
+          {onHome && <HeaderIconButton icon="home" label={t("nav.home")} title={t("nav.home")} onClick={onHome} />}
+          <LangToggle />
+        </div>
         {count != null && <Badge>{count}</Badge>}
       </div>
     </header>
