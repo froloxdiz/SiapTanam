@@ -47,6 +47,25 @@ class PlotUpdate(BaseModel):
     notes: str | None = Field(default=None, max_length=2000)
 
 
+class ReadingSummary(BaseModel):
+    """The newest sensor reading of a plot, for the plot picker (screen 7)."""
+    recorded_at: datetime
+    soil_moisture_pct: float | None
+    soil_temperature_c: float | None
+    soil_ph: float | None
+    is_simulated: bool  # device_id starts with "sim-"
+
+
+class RecommendationSummary(BaseModel):
+    """The newest recommendation of a plot, for the advice picker (screen 10)."""
+    top_crop_key: str
+    top_score: int
+    top_tier: str
+    planting_start: date
+    risk_level: str
+    warning_count: int  # warnings whose status is "perhatian"
+
+
 class PlotOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -65,6 +84,8 @@ class PlotOut(BaseModel):
     photo_url: str | None = None  # newest photo, for list cards
     photo_count: int = 0
     latest_moisture_pct: float | None = None  # newest soil moisture reading, for list cards
+    latest_reading: ReadingSummary | None = None
+    latest_recommendation: RecommendationSummary | None = None
     external_ref: str | None
     created_at: datetime
     updated_at: datetime

@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { listPlots } from "./api.js";
 import { I18nProvider, useI18n } from "./i18n.jsx";
-import CropMatch from "./components/CropMatch.jsx";
-import PlotDashboard from "./components/PlotDashboard.jsx";
-import Recommendation from "./components/Recommendation.jsx";
-import SoilAnalysis from "./components/SoilAnalysis.jsx";
 import Warnings from "./components/Warnings.jsx";
 import DaftarkanLahan from "./screens/DaftarkanLahan.jsx";
+import DataLahan from "./screens/DataLahan.jsx";
 import FotoTanah from "./screens/FotoTanah.jsx";
+import HasilAnalisisFoto from "./screens/HasilAnalisisFoto.jsx";
+import KecocokanTanaman from "./screens/KecocokanTanaman.jsx";
 import LahanSaya from "./screens/LahanSaya.jsx";
 import LahanTersimpan from "./screens/LahanTersimpan.jsx";
+import PilihLahan from "./screens/PilihLahan.jsx";
+import RekomendasiTanam from "./screens/RekomendasiTanam.jsx";
 import Landing from "./screens/Landing.jsx";
 import BottomNav from "./ui/BottomNav.jsx";
 import { Loading } from "./ui/Feedback.jsx";
@@ -54,7 +55,6 @@ function Shell() {
   const [plots, setPlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
 
   // First visit: show the landing page once.
   useEffect(() => {
@@ -71,10 +71,10 @@ function Shell() {
     setError("");
     listPlots().then(setPlots).catch((e) => setError(errorText(e))).finally(() => setLoading(false));
   }, [errorText]);
-  useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Reload the plot list (counts, newest photo, summaries) and remount screens that show plot data.
-  const refreshAll = () => { load(); setRefreshKey((k) => k + 1); };
+  // The list screens show photo counts and each plot's newest reading and recommendation, so reload the plots
+  // whenever one of them opens. Earlier data stays on screen while the reload runs.
+  const isList = route === "/" || route === "/data" || route === "/advice";
+  useEffect(() => { if (isList || loading) load(); }, [route]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const m = route.match(PLOT_ROUTE);
   const id = m?.[1];
@@ -86,7 +86,7 @@ function Shell() {
 
   let screen;
   if (route === "/new") {
-    screen = <DaftarkanLahan onCreated={(p) => { refreshAll(); go(`/plots/${p.id}/saved`); }} onCancel={() => go("/")} />;
+    screen = <DaftarkanLahan onCreated={(p) => { load(); go(`/plots/${p.id}/saved`); }} onCancel={() => go("/")} />;
   } else if (sub === "saved") {
     screen = <LahanTersimpan plotId={id} onAddPhoto={() => go(`/plots/${id}/photo`)} onViewData={() => go(`/plots/${id}`)} onBack={() => go("/")} />;
   } else if (sub === "photo") {
@@ -94,15 +94,29 @@ function Shell() {
     screen = loading ? <div className="p-gutter-md"><Loading count={1} height="h-48" /></div>
       : <FotoTanah plot={plot} onDone={load} onBack={() => go("/")} onViewData={() => go(`/plots/${id}`)} onRegister={() => go("/new")} />;
   } else if (sub === "analysis") {
-    screen = <SoilAnalysis key={id} plotId={id} onBack={() => go(`/plots/${id}`)} onNext={() => go(`/plots/${id}/suitability`)} onAddPhoto={() => go(`/plots/${id}/photo`)} onPhotosChanged={load} />;
+    screen = <HasilAnalisisFoto key={id} plotId={id} onBack={() => go(`/plots/${id}`)} onNext={() => go(`/plots/${id}/suitability`)} onAddPhoto={() => go(`/plots/${id}/photo`)} onPhotosChanged={load} />;
   } else if (sub === "suitability") {
-    screen = <CropMatch key={id} plotId={id} onBack={() => go("/advice")} onNext={() => go(`/plots/${id}/recommendation`)} onStart={() => go(`/plots/${id}/analysis`)} />;
+    screen = <KecocokanTanaman key={id} plotId={id} onBack={() => go("/advice")} onNext={() => go(`/plots/${id}/recommendation`)} onWarnings={() => go(`/plots/${id}/warnings`)} onStart={() => go(`/plots/${id}/analysis`)} />;
   } else if (sub === "recommendation") {
-    screen = <Recommendation key={id} plotId={id} onBack={() => go(`/plots/${id}/suitability`)} onNext={() => go(`/plots/${id}/warnings`)} onStart={() => go(`/plots/${id}/analysis`)} onPlots={() => go("/")} />;
+    screen = <RekomendasiTanam key={id} plotId={id} onBack={() => go(`/plots/${id}/suitability`)} onNext={() => go(`/plots/${id}/warnings`)} onStart={() => go(`/plots/${id}/analysis`)} />;
   } else if (sub === "warnings") {
     screen = <Warnings key={id} plotId={id} onBack={() => go(`/plots/${id}/recommendation`)} onHome={() => go("/")} onStart={() => go(`/plots/${id}/analysis`)} onPlots={() => go("/")} />;
   } else if (m) {
-    screen = <PlotDashboard key={`${id}-${refreshKey}`} plotId={id} refreshKey={refreshKey} onBack={() => go("/data")} onAddPhoto={() => go(`/plots/${id}/photo`)} onAdvice={() => go(`/plots/${id}/analysis`)} onPhotosChanged={load} />;
+    screen = <DataLahan key={id} plotId={id} onBack={() => go("/data")} onAddPhoto={() => go(`/plots/${id}/photo`)} onAnalysis={() => go(`/plots/${id}/analysis`)} onPhotosChanged={load} />;
+  } else if (route === "/data" || route === "/advice") {
+    const mode = route === "/data" ? "data" : "advice";
+    screen = (
+      <PilihLahan
+        key={mode}
+        mode={mode}
+        plots={plots}
+        loading={loading}
+        error={error}
+        onRetry={load}
+        onRegister={() => go("/new")}
+        onOpen={(pid) => go(mode === "data" ? `/plots/${pid}` : `/plots/${pid}/suitability`)}
+      />
+    );
   } else {
     screen = (
       <LahanSaya

@@ -104,3 +104,18 @@ def test_add_photo_errors_have_codes(client, plot, make_image):
 def test_add_photo_unknown_plot(client, make_image):
     res = client.post("/api/plots/00000000-0000-0000-0000-000000000000/photos", files={"photo": ("s.jpg", make_image(), "image/jpeg")})
     assert res.status_code == 404 and res.json()["detail"]["code"] == "plot_not_found"
+
+
+def test_list_summaries_are_null_without_data(client, plot):
+    item = client.get("/api/plots").json()[0]
+    assert item["latest_reading"] is None and item["latest_recommendation"] is None
+    assert client.get(f"/api/plots/{plot['id']}").json()["latest_reading"] is None
+
+
+def test_list_shows_newest_reading_summary(client, plot, reading):
+    reading(plot, soil_moisture_pct=30, soil_ph=5.9, recorded_at="2026-01-01T00:00:00Z")
+    reading(plot, device_id="sim-1", soil_moisture_pct=38, soil_temperature_c=19.4, soil_ph=6.2)
+    summary = client.get("/api/plots").json()[0]["latest_reading"]
+    assert summary["soil_moisture_pct"] == 38 and summary["soil_temperature_c"] == 19.4 and summary["soil_ph"] == 6.2
+    assert summary["is_simulated"] is True
+    assert client.get(f"/api/plots/{plot['id']}").json()["latest_moisture_pct"] == 38  # older field kept

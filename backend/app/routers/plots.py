@@ -11,8 +11,9 @@ from ..config import get_settings
 from ..db import get_db
 from ..errors import ApiError
 from ..images import ValidImage, read_valid_image
-from ..models import CropSuitabilityRun, Plot, PlotPhoto, SensorReading, SoilAnalysis
-from ..schemas import PhotoOut, PlotCreate, PlotOut, PlotUpdate
+from ..models import CropSuitabilityRun, Plot, PlotPhoto, Recommendation, SensorReading, SoilAnalysis
+from ..schemas import PhotoOut, PlotCreate, PlotOut, PlotUpdate, ReadingSummary, RecommendationSummary
+from ..scoring import tier_for
 from ..simulator import ensure_readings
 from ..storage import get_storage
 
@@ -32,7 +33,8 @@ def photo_out(photo: PlotPhoto) -> PhotoOut:
 
 
 def plots_out(db: Session, plots: list[Plot]) -> list[PlotOut]:
-    """Build PlotOut objects with the photo count and the newest photo, using two queries in total."""
+    """Build PlotOut objects with the photo count, the newest photo, the newest reading and the newest
+    recommendation, using four queries in total whatever the number of plots."""
     if not plots:
         return []
     ids = [p.id for p in plots]
@@ -44,17 +46,40 @@ def plots_out(db: Session, plots: list[Plot]) -> list[PlotOut]:
         select(PlotPhoto).where(PlotPhoto.plot_id.in_(ids)).order_by(PlotPhoto.created_at.asc(), PlotPhoto.id.asc())
     ):
         newest[ph.plot_id] = ph  # later rows overwrite earlier ones, so the newest stays
-    moisture = {}
+    latest = {}
     for r in db.scalars(
         select(SensorReading).where(SensorReading.plot_id.in_(ids)).distinct(SensorReading.plot_id)
         .order_by(SensorReading.plot_id, SensorReading.recorded_at.desc(), SensorReading.id.desc())
     ):
-        moisture[r.plot_id] = r.soil_moisture_pct
+        latest[r.plot_id] = r
+    recs = {}
+    for rec in db.scalars(
+        select(Recommendation).where(Recommendation.plot_id.in_(ids)).distinct(Recommendation.plot_id)
+        .order_by(Recommendation.plot_id, Recommendation.created_at.desc(), Recommendation.id.desc())
+    ):
+        recs[rec.plot_id] = rec
     out = []
     for p in plots:
         o = PlotOut.model_validate(p)
         o.photo_count = counts.get(p.id, 0)
-        o.latest_moisture_pct = moisture.get(p.id)
+        if (r := latest.get(p.id)) is not None:
+            o.latest_moisture_pct = r.soil_moisture_pct
+            o.latest_reading = ReadingSummary(
+                recorded_at=r.recorded_at,
+                soil_moisture_pct=r.soil_moisture_pct,
+                soil_temperature_c=r.soil_temperature_c,
+                soil_ph=r.soil_ph,
+                is_simulated=(r.device_id or "").startswith("sim-"),
+            )
+        if (rec := recs.get(p.id)) is not None:
+            o.latest_recommendation = RecommendationSummary(
+                top_crop_key=rec.top_crop_key,
+                top_score=rec.top_score,
+                top_tier=tier_for(rec.top_score),
+                planting_start=rec.planting_start,
+                risk_level=rec.risk_level,
+                warning_count=sum(1 for w in rec.warnings or [] if w.get("status") == "perhatian"),
+            )
         if p.id in newest:
             o.photo_url = get_storage().url(newest[p.id].photo_key)
         out.append(o)

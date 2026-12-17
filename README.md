@@ -145,7 +145,9 @@ All errors use the shape
 ## Endpoints
 
     POST  /api/plots                          multipart form (name, village, landmark, area_m2, elevation_mdpl, ...), photo optional
-    GET   /api/plots                          includes photo_count and the newest photo_url
+    GET   /api/plots                          includes photo_count, the newest photo_url, latest_reading
+                                             (moisture, soil temperature, pH, is_simulated) and latest_recommendation
+                                             (top crop, score, tier, planting start, risk, warning_count) per plot
     GET   /api/plots/{id}
     PATCH /api/plots/{id}                     JSON, only the fields you send change
     POST  /api/plots/{id}/photos              multipart, field "photo"

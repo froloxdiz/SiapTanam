@@ -141,3 +141,14 @@ def test_water_note_never_says_zero_liters(client, reading):
     assert water["liters_per_week"] == 0
     assert " 0 L" not in water["note"]["id"] and "Siram sedikit" in water["note"]["id"]
     assert "Water lightly" in water["note"]["en"]
+
+
+def test_plot_list_shows_newest_recommendation(client, plot_with_photo, reading):
+    prepare(client, plot_with_photo, reading, soil_ph=6.2, soil_moisture_pct=72, soil_temperature_c=19.4)
+    rec = recommend(client, plot_with_photo, rainfall="lebat")
+    summary = next(p for p in client.get("/api/plots").json() if p["id"] == plot_with_photo["id"])["latest_recommendation"]
+    assert summary["top_crop_key"] == rec["top_crop_key"] and summary["top_score"] == rec["top_score"]
+    assert summary["top_tier"] == rec["top_tier"]
+    assert summary["planting_start"] == rec["planting_start"] and summary["risk_level"] == rec["risk_level"]
+    assert summary["warning_count"] == sum(w["status"] == "perhatian" for w in rec["warnings"])
+    assert summary["warning_count"] >= 1  # heavy rain always warns about fertilizer
