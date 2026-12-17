@@ -1,0 +1,67 @@
+import { useI18n } from "../i18n.jsx";
+import Badge from "./Badge.jsx";
+import Icon from "./Icon.jsx";
+import LangToggle from "./LangToggle.jsx";
+
+// Header of a top-level tab screen (Lahan Saya, Pilih lahan): kicker, big Fraunces title, count pill, language switch.
+export function AppHeader({ kicker, title, count, brand = false }) {
+  return (
+    <header className="flex items-center justify-between gap-gutter-sm px-gutter-md pb-gutter-md pt-gutter-lg">
+      <div className="flex min-w-0 items-center gap-gutter-sm">
+        {brand && (
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+            <Icon name="eco" className="text-[20px]" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate font-label text-label-md text-primary">{kicker}</p>
+          <h1 className="truncate font-display text-display-md-mobile text-on-surface">{title}</h1>
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-gutter-sm">
+        <LangToggle />
+        {count != null && <Badge>{count}</Badge>}
+      </div>
+    </header>
+  );
+}
+
+// Sticky header of an inner screen: round back button, Fraunces title, subtitle, optional slot on the right.
+export function BackHeader({ title, subtitle, onBack, backLabel, right }) {
+  const { t } = useI18n();
+  return (
+    <header className="sticky top-0 z-20 flex items-center justify-between gap-gutter-sm border-b border-outline-variant bg-surface px-gutter-md py-gutter-md">
+      <div className="flex min-w-0 items-center gap-gutter-sm">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label={backLabel ?? t("common.back")}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-[120ms] hover:bg-surface-variant"
+          >
+            <Icon name="arrow_back" className="text-[20px]" />
+          </button>
+        )}
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-headline-sm text-on-surface">{title}</h1>
+          {subtitle && <p className="truncate font-body text-body-sm text-on-surface-variant">{subtitle}</p>}
+        </div>
+      </div>
+      {right}
+    </header>
+  );
+}
+
+// The round icon button used in the header's right slot (for example refresh).
+export function HeaderIconButton({ icon, label, spinning = false, ...rest }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      {...rest}
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors duration-[120ms] hover:bg-surface-variant disabled:opacity-60"
+    >
+      <Icon name={icon} className={`text-[20px] ${spinning ? "animate-spin" : ""}`} />
+    </button>
+  );
+}

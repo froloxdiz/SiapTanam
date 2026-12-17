@@ -1,45 +1,164 @@
 @import "tailwindcss";
-@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/fraunces/opsz.css";
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Colours follow the "Siap Tanam" design system in the Stitch prototype. The old token names (brand, cream, ink,
-   line ...) are kept so every screen picks up the new palette. */
+/* Design tokens copied from the Google Stitch "Siap Tanam" design (design-reference/), without the "light-" prefix,
+   so Stitch class names such as bg-surface-container-low or text-label-md can be used as they are. */
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Stitch font roles: everything except display and mono is Plus Jakarta Sans. */
+  --font-headline: var(--font-sans);
+  --font-title: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-label: var(--font-sans);
 
-  --color-brand: #015c55;          /* primary */
-  --color-brand-dark: #0e766f;     /* primary container */
-  --color-brand-soft: #c6e6e1;     /* secondary container */
-  --color-cream: #f8faf7;          /* background */
-  --color-surface: #eceeeb;        /* surface container */
+  --color-accent: #e15a3e;
+  --color-success: #157347;
+  --color-warning: #9a5b00;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-primary: #005c55;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0f766e;
+  --color-on-primary-container: #a3faef;
+  --color-secondary: #466460;
+  --color-secondary-container: #c5e6e1;
+  --color-on-secondary-container: #173532;
+  --color-tertiary: #992710;
+  --color-tertiary-container: #bb3f26;
+  --color-on-tertiary-container: #ffe5df;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-surface: #f8faf8;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f4f2;
+  --color-surface-container: #eceeec;
+  --color-surface-container-high: #e6e9e7;
+  --color-surface-container-highest: #e1e3e1;
+  --color-on-surface: #191c1b;
+  --color-surface-variant: #d9e5e2;
+  --color-on-surface-variant: #3e4947;
+  --color-outline: #6e7977;
+  --color-outline-variant: #bdc9c6;
+
+  /* Temporary aliases for screens not yet migrated (removed in the final phase). */
+  --color-brand: #005c55;
+  --color-brand-dark: #0f766e;
+  --color-brand-soft: #c5e6e1;
+  --color-cream: #f8faf8;
   --color-ink: #191c1b;
-  --color-muted: #566260;
-  --color-line: #dfe3e0;
-  --color-outline: #6f7877;
-  --color-secondary: #466560;
-  --color-accent: #e15a3d;
+  --color-muted: #3e4947;
+  --color-line: #bdc9c6;
   --color-danger: #ba1a1a;
-  --color-danger-soft: #ffdad7;
-  --color-ok: #167347;
+  --color-danger-soft: #ffdad6;
+  --color-ok: #157347;
   --color-ok-soft: #d7efe1;
-  --color-warn-bg: #fdecc8;
-  --color-warn-ink: #7a4a00;
+  --color-warn-bg: #fef3c7;
+  --color-warn-ink: #78350f;
   --color-soil: #6b4a35;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 58px;
+  --text-display-lg--letter-spacing: -1px;
+  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 600;
+  --text-display-md: 40px;
+  --text-display-md--line-height: 46px;
+  --text-display-md--letter-spacing: -0.5px;
+  --text-display-md--font-weight: 600;
+  --text-display-md-mobile: 28px;
+  --text-display-md-mobile--line-height: 34px;
+  --text-display-md-mobile--letter-spacing: -0.25px;
+  --text-display-md-mobile--font-weight: 600;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 700;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-lg: 28px;
+  --text-mono-lg--line-height: 34px;
+  --text-mono-lg--letter-spacing: -0.5px;
+  --text-mono-lg--font-weight: 600;
+  --text-mono-md: 16px;
+  --text-mono-md--line-height: 22px;
+  --text-mono-md--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
 }
 
-body {
-  background: var(--color-cream);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-tap-highlight-color: transparent;
+/* In the base layer so Tailwind utilities on an element always win. */
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Old screens rely on this; the new ones set font-display themselves. Removed in the final phase. */
+  h1, h2.display { font-family: var(--font-display); font-weight: 600; }
+
+  button, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; }
+  details[open] > summary .chevron { transform: rotate(180deg); }
 }
 
-h1, h2.display, .font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
 .font-mono { font-variant-numeric: tabular-nums; }
-
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
