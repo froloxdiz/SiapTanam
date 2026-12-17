@@ -24,8 +24,26 @@ photo that is not soil, so a low confidence (below 65%) shows a "take the photo 
 Stack: React + Vite + Tailwind CSS 4, FastAPI, SQLAlchemy + Alembic, PostgreSQL 16, S3 compatible photo storage
 with a local disk fallback.
 
-The screens follow the Figma prototype (mobile first, bottom navigation: Lahan, Foto tanah, Data lahan, Saran).
-The website is in Indonesian by default, with an ID / EN switch at the top right. The choice is remembered.
+The screens follow the Google Stitch design in `design-reference/` (mobile first, bottom navigation: Lahan,
+Data lahan, Saran). The website is in Indonesian by default, with an ID / EN switch in the header. The choice is
+remembered.
+
+Screens and routes (hash router, `frontend/src/App.jsx`; screen files in `frontend/src/screens/`):
+
+| Screen | Route |
+|---|---|
+| Landing page (first visit) | `#/welcome` |
+| Lahan Saya | `#/` |
+| Daftarkan lahan | `#/new` |
+| Lahan sudah tersimpan | `#/plots/:id/saved` |
+| Foto tanah (take, check, saved) | `#/plots/:id/photo` |
+| Pilih lahan (Data lahan tab) | `#/data` |
+| Data lahan | `#/plots/:id` |
+| Hasil analisis foto | `#/plots/:id/analysis` |
+| Pilih lahan (Saran tab) | `#/advice` |
+| Kecocokan tanaman | `#/plots/:id/suitability` |
+| Rekomendasi tanam | `#/plots/:id/recommendation` |
+| Peringatan | `#/plots/:id/warnings` |
 
 ## Folder layout
 

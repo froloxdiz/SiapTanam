@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { listPlots } from "./api.js";
 import { I18nProvider, useI18n } from "./i18n.jsx";
-import Warnings from "./components/Warnings.jsx";
 import DaftarkanLahan from "./screens/DaftarkanLahan.jsx";
 import DataLahan from "./screens/DataLahan.jsx";
 import FotoTanah from "./screens/FotoTanah.jsx";
@@ -9,6 +8,7 @@ import HasilAnalisisFoto from "./screens/HasilAnalisisFoto.jsx";
 import KecocokanTanaman from "./screens/KecocokanTanaman.jsx";
 import LahanSaya from "./screens/LahanSaya.jsx";
 import LahanTersimpan from "./screens/LahanTersimpan.jsx";
+import Peringatan from "./screens/Peringatan.jsx";
 import PilihLahan from "./screens/PilihLahan.jsx";
 import RekomendasiTanam from "./screens/RekomendasiTanam.jsx";
 import Landing from "./screens/Landing.jsx";
@@ -100,7 +100,7 @@ function Shell() {
   } else if (sub === "recommendation") {
     screen = <RekomendasiTanam key={id} plotId={id} onBack={() => go(`/plots/${id}/suitability`)} onNext={() => go(`/plots/${id}/warnings`)} onStart={() => go(`/plots/${id}/analysis`)} />;
   } else if (sub === "warnings") {
-    screen = <Warnings key={id} plotId={id} onBack={() => go(`/plots/${id}/recommendation`)} onHome={() => go("/")} onStart={() => go(`/plots/${id}/analysis`)} onPlots={() => go("/")} />;
+    screen = <Peringatan key={id} plotId={id} onBack={() => go(`/plots/${id}/recommendation`)} onHome={() => go("/")} onStart={() => go(`/plots/${id}/analysis`)} />;
   } else if (m) {
     screen = <DataLahan key={id} plotId={id} onBack={() => go("/data")} onAddPhoto={() => go(`/plots/${id}/photo`)} onAnalysis={() => go(`/plots/${id}/analysis`)} onPhotosChanged={load} />;
   } else if (route === "/data" || route === "/advice") {

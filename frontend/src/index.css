@@ -45,20 +45,7 @@
   --color-outline: #6e7977;
   --color-outline-variant: #bdc9c6;
 
-  /* Temporary aliases for screens not yet migrated (removed in the final phase). */
-  --color-brand: #005c55;
-  --color-brand-dark: #0f766e;
-  --color-brand-soft: #c5e6e1;
-  --color-cream: #f8faf8;
-  --color-ink: #191c1b;
-  --color-muted: #3e4947;
-  --color-line: #bdc9c6;
-  --color-danger: #ba1a1a;
-  --color-danger-soft: #ffdad6;
-  --color-ok: #157347;
-  --color-ok-soft: #d7efe1;
-  --color-warn-bg: #fef3c7;
-  --color-warn-ink: #78350f;
+  /* Placeholder behind soil photos while they load. */
   --color-soil: #6b4a35;
 
   --radius-sm: 8px;
@@ -149,9 +136,6 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
-
-  /* Old screens rely on this; the new ones set font-display themselves. Removed in the final phase. */
-  h1, h2.display { font-family: var(--font-display); font-weight: 600; }
 
   button, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
